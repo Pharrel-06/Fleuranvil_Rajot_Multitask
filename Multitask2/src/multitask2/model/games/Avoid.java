@@ -12,11 +12,11 @@ import com.github.forax.zen.KeyboardEvent.Key;
 
 /**
  * Mini-jeu d'esquive : le joueur change de rangée pour éviter des missiles qui
- * traversent horizontalement la zone de jeu de gauche à droite.
+ * traversent horizontalement la zone de jeu.
  *
  * <p>
  * La cadence d'apparition et la vitesse des missiles augmentent avec la
- * difficulté. Une collision avec un missile arrivé au bord droit sur la rangée
+ * difficulté. Une collision avec un missile sur la rangée
  * du joueur met fin à la partie.
  * </p>
  */
@@ -133,13 +133,12 @@ public final class Avoid implements Game {
     		/* Missile allant vers la gauche */
     		missiles.add(new Missile(WIDTH, random.nextInt(ROWS), -1));
     	}
-      
-      spawnTimer = spawnInterval;
+    	spawnTimer = spawnInterval;
     }
   }
 
   /**
-   * Déplace chaque missile vers la droite à la vitesse déterminée par la
+   * Déplace chaque missile à la vitesse déterminée par la
    * difficulté.
    *
    * @param dt         durée du pas de simulation, en secondes

@@ -83,6 +83,31 @@ public interface Game {
   }
   
   /**
+   * Limite un entier à un intervalle défini par une borne minimale et une borne
+   * maximale en double.
+   *
+   * @param value double à limiter
+   * @param min   borne minimale de l'intervalle
+   * @param max   borne maximale de l'intervalle
+   * @return résultat des opérations de limitation ; lorsque {@code min <= max},
+   *         la valeur est comprise dans l'intervalle {@code [min, max]}
+   * @throws IllegalArgumentException si {@code max < min}
+   */
+  static double withinBoundsDouble(double value, double min, double max) {
+    if (max < min) {
+      throw new IllegalArgumentException("The target interval cannot be empty.");
+    }
+    var res = value;
+    if (res > max) {
+    	res = max;
+    }
+    if (res < min) {
+    	res = min;
+    }
+    return res;
+  }
+  
+  /**
    * Vérifie qu'une valeur est dans un intervalle donnée
    *
    * @param value entier à vérifier
@@ -92,6 +117,25 @@ public interface Game {
    * @throws IllegalArgumentException si {@code max < min}
    */
   static boolean isInBounds(int value, int min, int max) {
+    if (max < min) {
+      throw new IllegalArgumentException("The target interval cannot be empty.");
+    }
+    if (value < min || value > max) {
+    	return false;
+    }
+    return true;
+  }
+  
+  /**
+   * Vérifie qu'une valeur est dans un intervalle donnée
+   *
+   * @param value entier à vérifier
+   * @param min   borne minimale de l'intervalle
+   * @param max   borne maximale de l'intervalle
+   * @return renvoie {@code true} si dans l'intervalle et {@code false} sinon
+   * @throws IllegalArgumentException si {@code max < min}
+   */
+  static boolean isInBoundsDouble(double value, double min, double max) {
     if (max < min) {
       throw new IllegalArgumentException("The target interval cannot be empty.");
     }

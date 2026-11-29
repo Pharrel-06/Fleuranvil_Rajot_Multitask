@@ -54,7 +54,7 @@ public final class AvoidView implements GameView {
     var platformHalf = (int) scaleY;
     var platformWidth = 14;
     graphics.setColor(new Color(90, 200, 220));
-    graphics.fillRect(area.x + (area.width / 2) - platformWidth, platformCenterY - platformHalf, platformWidth,
+    graphics.fillRect(area.x + (area.width / 2) - (platformWidth / 2) - 4, platformCenterY - platformHalf, platformWidth,
         platformHalf * 2);
 
     graphics.setColor(new Color(230, 90, 90));
