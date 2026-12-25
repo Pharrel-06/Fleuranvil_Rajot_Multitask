@@ -35,15 +35,17 @@ public final class Jump implements Game {
 	public static final double CERCLE_ABSCISSA = 5;
 	
 	/** Longueur maximale d'un trou */
-	private static final int HOLE_MAX_LENGTH = 10; // 2 * CERCLE_DIAMETE
+	private static final int HOLE_MAX_LENGTH = 10; // 2 * CERCLE_ABSCISSA
 	/** Vitesse de déplacement initiale des trous, en unité par seconde */
 	private static final int BASE_HOLE_SPEED = 20;
-	/** Vitesse de déplacement vertical du demi-cercle */
-	private static final double BASE_CERCLE_VERTICAL_SPEED = 1;
-	/** Hauteur maximal atteinte lorsque le joueur saute */
-	private static final double CERCLE_MAX_HEIGHT = BASE_HEIGHT * 2.5;
+	/** Accélération gravitationnelle de base utilisée par la simulation. */
+	private static final double GRAVITY = -0.1;
+	/** Vitesse initiale au début du saut */
+	private static final double JUMP_FORCE = 2.5;
 	/** Inetrvale initiale d'apparition entre deux trou */
 	private static final double BASE_SPAWN_INTERVAL = 5;
+	
+	
 	
 	/**
 	 * Trou se déplaçant horizontalement sur la plateforme de jeu
@@ -100,10 +102,10 @@ public final class Jump implements Game {
 	
 	/** Ordonnée du demi-cercle */
 	private double height;
+	/** Vitesse verticale du joueur */
+	private double verticalSpeed;
 	/** Booléen pour savoir si le joueur peut sauter */
 	private boolean canJump;
-	/** Booléen pour savoir si le joueur monte (lors d'un saut) */
-	private boolean goingUp;
 	/** Liste de tout les trous présent sur la platforme */
 	private final List<Hole> holes;
 	/** Temps restant avant la prochaine apparition d'un trou, en secondes */
@@ -117,10 +119,10 @@ public final class Jump implements Game {
 	public Jump() {
 		this.height = BASE_HEIGHT;
 		this.canJump = true;
-		this.goingUp = false;
 		this.holes = new ArrayList<Jump.Hole>();
 		this.spawnTimer = BASE_SPAWN_INTERVAL;
 		this.random = new Random();
+		this.verticalSpeed = GRAVITY;
 		super();
 		
 	}
@@ -156,8 +158,8 @@ public final class Jump implements Game {
 	 */
 	private void readInput(Input input) {
 	    if (input.isKeyJustPressed(Key.SHIFT) && canJump) {
-	    	goingUp = true;
 	    	canJump = false;
+	    	verticalSpeed += JUMP_FORCE;
 	    }
 	}
 	
@@ -199,21 +201,6 @@ public final class Jump implements Game {
 	}
 	
 	/**
-	 * Fait monter le demi-cercle jusqu'à la taille maximale lors d'un saut
-	 * 
-	 */
-	private void JumpUp(double dt, double difficulty) {
-		height = height + BASE_CERCLE_VERTICAL_SPEED;
-		if (height > CERCLE_MAX_HEIGHT) {
-			height = CERCLE_MAX_HEIGHT;
-		}
-		// Si le cercle a atteint la hauteur max pour le saut, on arrête de monter
-		if (height == CERCLE_MAX_HEIGHT) {
-			goingUp = false;
-		} 
-	}
-	
-	/**
 	 * Gère les déplacements du cercle et vérifie si il est tombé dans un trou
 	 * 
 	 * @param dt         durée du pas de simulation, en secondes
@@ -221,20 +208,19 @@ public final class Jump implements Game {
 	 * @return           {@code false} si le joueur est tombé dans un trou et que le jeu est perdu ; {@code true} sinon
 	 */
 	private boolean checkAndMoveCercle(double dt, double difficulty) {
-		// Partie de la monté du saut
-		if (goingUp) { 
-			JumpUp(dt, difficulty);
-			return true;
-		} 
-		// Partie de la descente à cause de la gravité (après monté du saut ou sans saut)
-		height = height - (BASE_CERCLE_VERTICAL_SPEED);
+		// Calcul de la nouvelle hauteur en fonction de la vitesse vertical du joueur
+		height = height + verticalSpeed;
+		// Calcul de la nouvelle vitesse affecté par la gravité
+		verticalSpeed = verticalSpeed + GRAVITY;
+		
 		// Si on est encore dans les aire au dessus du sol, la partie continue
 		if (height >= BASE_HEIGHT) {
 			return true;
 		}
-		// Si on est en train de traverser la platemforme mais que l'on n'est pas dans un trou, on reviens sur la platforme
+		// Si on est en train de traverser la plateforme mais que l'on n'est pas dans un trou, on reviens sur la platforme
 		if (!cercleInHoles()) {
 			height = BASE_HEIGHT;
+			verticalSpeed = GRAVITY;
 			canJump = true;
 			return true;
 		}
