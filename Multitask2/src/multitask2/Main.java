@@ -10,6 +10,7 @@ import multitask2.controller.Controller;
 import multitask2.model.Game;
 import multitask2.model.Model;
 import multitask2.model.games.Balance;
+import multitask2.model.games.Cercle;
 import multitask2.model.games.Jump;
 import multitask2.model.games.Avoid;
 import multitask2.view.GeneralView;
@@ -18,6 +19,7 @@ import multitask2.view.ScoreView;
 import multitask2.view.Viewers;
 import multitask2.view.games.AvoidView;
 import multitask2.view.games.BalanceView;
+import multitask2.view.games.CercleView;
 import multitask2.view.games.GameView;
 import multitask2.view.games.JumpView;
 
@@ -83,6 +85,7 @@ public final class Main {
     addGame(model, viewers, new Balance(), 0, BalanceView::new);
     addGame(model, viewers, new Avoid(), 5, AvoidView::new);
     addGame(model, viewers, new Jump(), 10, JumpView::new);
+    addGame(model, viewers, new Cercle(), 20, CercleView::new);
 
     var view = new GeneralView(context, viewers);
     var controller = new Controller(model, view, context);
